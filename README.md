@@ -43,6 +43,8 @@ codex mcp add phedy --url https://phedy.ai/api/mcp
 npx skills add room821/lecture-simulator -g
 ```
 
+고친 내용을 받는 법은 [교안 스킬의 업데이트](https://github.com/room821/lecturemaker#업데이트)와 같아요.
+
 ### 페디 재료 연결(MCP)
 
 3D 해부 모형 같은 페디 재료를 찾는 읽기 전용 연결이에요(`https://phedy.ai/api/mcp`, 로그인 없음). Claude Code·Claude 앱은 플러그인과 함께 켜지고, Codex는 위 셋째 줄로 더해요. 그 밖의 도구는 그 도구의 MCP 추가 기능에 주소를 넣어요(예: `gemini mcp add --scope user --transport http phedy https://phedy.ai/api/mcp`). 연결이 없어도 인터넷이 되면 스킬이 공개 목록([room821/phedy-materials](https://github.com/room821/phedy-materials))을 직접 읽어요.
