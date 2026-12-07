@@ -7,7 +7,7 @@
 | 경로 | 내용 |
 |---|---|
 | `SKILL.md` | 스킬 본문(모델이 읽음) |
-| `reference/format.md` | 시각 자료 형식. 페디 「형식 사양」(2026-11-30 첫 판)의 사본 |
+| `reference/format.md` | 시각 자료 형식. 페디 「형식 사양」의 사본 |
 | `reference/craft.md` | 잘 만드는 법, AI 티 기준 |
 | `examples/motor-3d.html` | 부품 조립 3D의 본(영구자석 동기전동기, 공개 모형 없이 코드 부품으로 조립) |
 | `examples/heart-3d.html` | 3D 실물 모형의 본(BodyParts3D CC BY 4.0 심장 88조각, 파일 안 WebGL, 1.4MB) |
@@ -19,7 +19,7 @@
 | `reference/starter.html` | 시작 파일(바탕색·글꼴, 폰 글자 크기를 지키는 `draw()`, 이름표 겹침을 푸는 `fitLabels`, 가져온 그림을 까는 `imageBase`) |
 | `tools/extract_media.py` | 교수 PDF·PPT 에서 쪽마다 그림 꺼내기(`--pages` 로 쪽 통째 떠내기). lecturemaker 의 같은 도구에 PyMuPDF·쪽 떠내기를 더함 |
 | `tools/check_sim.py` | `check_sim.mjs` 의 「꼭」 검사를 파이썬으로(Node 없는 채팅 코드 실행 칸용) |
-| `chat/시각자료-지시문.md` | 스킬 기능 없는 채팅(ChatGPT 프로젝트, Gemini Gem)용 지시문 한 파일. 도구·검사 없이 글로만, 한 번에 써도 안 깨지는 구조(교수 그림은 자르지 않고 통째로, 움직임은 그림 아래 따로). 2026-12-02 실제 ChatGPT 무료 계정으로 시험 |
+| `chat/시각자료-지시문.md`, `chat/시작틀.html` | 스킬 기능 없는 채팅(ChatGPT 프로젝트, Gemini Gem, claude.ai)용 지시문과 시작틀. 둘을 함께 첨부. 올린 그림은 요청대로 쓰되 볼 수 없으면 고치지 않음, 막힘이 깨지는 비교를 열자마자, 요청에 막힘이 있으면 묻지 않고 바로 만듦, 내기 전 스크립트 실행 확인, 페디 3D 재료 묶기. |
 | `tools/find_image.py` | Wikimedia Commons 에서 CC0·CC BY 그림만 찾아 받고 출처 목록을 적음 |
 | `tools/inline_assets.py` | 결과 HTML 안의 상대 경로 그림을 `data:` 로 바꿔 한 파일로 만듦 |
 | `scripts/check_sim.mjs` | 형식 검사(페디 깨짐 확인과 같은 항목). `--render` 는 playwright 가 있을 때 1280×800·390×844 에서 격리 틀처럼 돌려 봄 |
@@ -31,9 +31,19 @@
 node scripts/check_sim.mjs out/이름.html --render --shots out/shots/
 ```
 
-값을 바꾸는 2D 시뮬의 껍데기(build_sim·lab.js·minimal-sim)는 2026-12-01에 뺐다. 모든 결과물이 그 오른쪽 칸 배치를 따라 해서다. 되살릴 땐 git 기록에서.
+모양이 정답인 것(장기·기구·작품)은 AI가 지어 그리지 않고 가져온다(교수가 올린 파일 속 그림 → 인터넷이 되면 공개 그림 → 장면·인물만 이미지 생성 → 교수에게 교재 그림 요청 → 까닭 적은 도식). 스킬 안에 그림을 미리 채워 두지 않는다(주제가 늘면 감당 못 함). 결과 맨 위 「재료:」 줄이 없으면 검사기가 막는다.
 
-모양이 정답인 것(장기·기구·작품)은 2026-12-02부터 AI가 지어 그리지 않고 가져온다(교수가 올린 파일 속 그림 → 인터넷이 되면 공개 그림 → 장면·인물만 이미지 생성 → 교수에게 교재 그림 요청 → 까닭 적은 도식). 스킬 안에 그림을 미리 채워 두지 않는다(주제가 늘면 감당 못 함). 결과 맨 위 「재료:」 줄이 없으면 검사기가 막는다. Codex exec 실험(재료 없이 그린 판과 비교)에서 장기 자리가 맞아지고 교과서 수준 그림이 나왔다.
+## 설치
+
+| 쓰는 곳 | 설치 |
+|---|---|
+| Claude Code | `/plugin marketplace add room821/lecture-simulator` 다음 `/plugin install lecture-sim@room821-sim` |
+| Claude 웹·앱 | 릴리스 `lecture-sim.zip` 을 설정 > 기능 > 스킬에 올림 |
+| Codex | `git clone https://github.com/room821/lecture-simulator ~/.agents/skills/lecture-sim` |
+| Gemini CLI | `gemini skills install https://github.com/room821/lecture-simulator` |
+| ChatGPT·Gemini 웹 | 릴리스 `lecture-sim-chat.md`(지시문)와 `lecture-sim-starter.html`(시작틀)을 프로젝트·Gem 에 함께 첨부 |
+
+교안 스킬은 [room821/lecturemaker](https://github.com/room821/lecturemaker).
 
 ## 개발자 설치(Claude Code, Codex)
 

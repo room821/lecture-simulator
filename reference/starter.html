@@ -67,7 +67,8 @@
     // 그림 좌표를 화면 픽셀 그대로 쓴다: 폰에서도 글자가 FS px로 유지된다(viewBox를 고정하면 폰에서 글이 쪼그라든다)
     W = Math.round(fig.getBoundingClientRect().width);
     const narrow = W < 600;
-    FS = narrow ? 13 : 14;
+    // 넓은 화면은 교실 화면에 띄운다: 이름표가 무대 폭을 따라 커진다(1000px 무대에서 18px 안팎)
+    FS = narrow ? 13 : Math.max(16, Math.min(22, Math.round(W / 55)));
     H = narrow ? Math.round(W * 1.1) : Math.round(W * 0.56); // 장면에 맞게
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('height', H);

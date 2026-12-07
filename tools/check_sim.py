@@ -12,7 +12,11 @@ ALLOWED = (
     'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/',
     'https://fonts.googleapis.com/css2?',
     'https://fonts.gstatic.com/',
+    # 3D 재료(12-04): 페디 재료 부품·모형이 쓰는 three.js. 재료 꾸러미는 아래 PINNED 로 숫자 버전을 박았는지 본다
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/',
 )
+PINNED = re.compile(r'^https://cdn\.jsdelivr\.net/npm/phedy-materials@\d+\.\d+\.\d+/')
+USES_MATERIAL = re.compile(r'https://cdn\.jsdelivr\.net/npm/phedy-materials@\d+\.\d+\.\d+/')
 NET = [(r'\bfetch\s*\(', 'fetch'), (r'\bXMLHttpRequest\b', 'XMLHttpRequest'), (r'\bnew\s+WebSocket\b', 'WebSocket'),
        (r'\bEventSource\b', 'EventSource'), (r'\bsendBeacon\s*\(', 'sendBeacon'), (r'\bimport\s*\(', '동적 import'),
        (r'\bnew\s+Worker\s*\(', 'Worker')]
@@ -28,7 +32,7 @@ def check(html):
                 r'\bimport\s+(?:[^"\';]+\s+from\s+)?["\']((?:https?:)?//[^"\']+)'):
         urls.update(re.findall(pat, html, re.I))
     for u in sorted(urls):
-        if not u.startswith(ALLOWED):
+        if not u.startswith(ALLOWED) and not PINNED.match(u):
             add('꼭', 'SIM-EXT', f'허용 목록 밖 바깥 주소: {u[:100]} — 학생 화면에서 막혀요. 파일 안에 넣거나 직접 그려요.')
     for pat, what in NET:
         if re.search(pat, html):
@@ -36,8 +40,10 @@ def check(html):
     if not re.search(r'<!--[\s\S]*?재료\s*:', html[:20000]):
         add('꼭', 'SIM-MATERIAL', 'HTML 맨 위 주석에 「재료:」 줄이 없어요 — 쓴 그림과 출처, 찾아본 것, 못 찾았으면 그 까닭을 적어요.')
     mat = re.search(r'<!--[\s\S]*?재료\s*:([\s\S]*?)-->', html[:20000])
-    if mat and re.search(r'바탕|\.(?:webp|png|jpe?g)\b|found\d', mat.group(1), re.I) and not re.search(r'data:image/', html):
+    if mat and re.search(r'바탕|\.(?:webp|png|jpe?g)\b|found\d', mat.group(1), re.I) and not re.search(r'data:image/', html) and not USES_MATERIAL.search(html):
         add('꼭', 'SIM-MATERIAL-UNUSED', '「재료:」 줄은 그림을 바탕으로 썼다는데 파일 안에 그림이 없어요 — 실제로 깔거나, 다시 그렸다면 「구성을 따라 코드로 다시 그림」과 요소를 적어요.')
+    if USES_MATERIAL.search(html) and re.search(r'model-viewer/v[4-9]', html) and not re.search(r'\.heartCycle\s*\(|\.pulse\s*\(|\.flow\s*\(', html):
+        add('경고', 'SIM-3D-STATIC', '3D 모형을 띄우기만 하고 움직이지 않아요 — 도식과 같은 시간 t 로 pulse·highlight·flow 를 부르는 move3d(t) 를 짜서 3D 도 뛰고 흐르게 해요.')
     if re.search(r'<svg\b|createElementNS', html) and re.search(r'[\'"]text[\'"]|<text\b', html) and 'fitLabels' not in html and not re.search(r'THREE|webgl', html, re.I):
         add('경고', 'SIM-STARTER', '시작 파일의 label()·fitLabels 없이 SVG 글자를 그렸어요 — 폰에서 이름표가 겹치기 쉬워요.')
     local = sorted(set(re.findall(r'["\'`]((?!data:|https?:|//)[\w./-]+\.(?:png|jpe?g|webp|gif))["\'`]', html, re.I)))

@@ -1,4 +1,4 @@
-# 시각 자료 형식 (페디 형식 사양 2026-11-30 첫 판 중 시각 자료 부분)
+# 시각 자료 형식 (페디 형식 사양 중 시각 자료 부분)
 
 정본은 페디의 「형식 사양」 한 장이다. 이 파일은 그 사본이며 바꿀 때는 정본과 같이 바꾼다. 페디는 올린 파일을 이 기준으로 확인하고, 걸린 것을 교수에게 알려 준다(막지는 않음).
 
@@ -19,9 +19,11 @@
 | 수식 KaTeX | `https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/` |
 | 한글 글꼴 Pretendard | `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">` 이 줄 그대로(글꼴 파일 주소를 짐작해 쓰면 404). 안 써도 된다 |
 | Google Fonts | `https://fonts.googleapis.com/css2?`, `https://fonts.gstatic.com/` |
+| 페디 재료(3D 모형·보기 부품) | `https://cdn.jsdelivr.net/npm/phedy-materials@<숫자 버전>/` (예: `@1.1.0`. `@latest`·버전 없음은 목록 밖). 쓰는 법은 `reference/materials.md` |
+| three.js(페디 재료 보기 부품이 씀) | `https://cdn.jsdelivr.net/npm/three@0.160.0/` |
 
-- Chart.js, D3, three.js 같은 라이브러리는 목록 밖. 그래프·도형은 SVG 나 Canvas 로 직접 그린다
-- `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, 동적 `import()`, `Worker`, `serviceWorker` 없음. 데이터는 코드 안에
+- Chart.js, D3 같은 라이브러리는 목록 밖. 그래프·도형은 SVG 나 Canvas 로 직접 그린다. three.js 는 위 고정 버전만(3D 는 페디 재료 보기 부품으로 띄우는 것이 기본)
+- `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, 동적 `import()`, `Worker`, `serviceWorker` 없음. 데이터는 코드 안에. 페디 재료 모형은 보기 부품이 안에서 받으므로 HTML 에는 정적 `import … from '주소'` 만 쓴다
 
 ## 3. 격리 틀에서 도는 조건
 

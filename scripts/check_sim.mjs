@@ -7,6 +7,8 @@
  *   node scripts/check_sim.mjs outputs/name.html            # 글만 읽는 검사
  *   node scripts/check_sim.mjs outputs/name.html --render   # + 브라우저로 1280×800, 390×844 에서 돌려 보기(playwright 있을 때)
  *   node scripts/check_sim.mjs outputs/name.html --render --shots out/shots   # + 두 화면을 처음·조작 뒤로 찍어 저장(눈으로 보고 고칠 때)
+ *     재생 단추가 있으면 시계를 30분의 1초씩 넘기며 눌러 돌리고, 움직임을 0.5초마다 motion-NN.png 로 찍는다.
+ *     시간 막대(range)가 있으면 그 빠르기를 매 장면 재서 갑자기 서거나 빨라지는 곳을 알린다(SIM-SPEED-JUMP).
  * 끝 코드: 꼭 지킬 것(blocker)이 있으면 1, 아니면 0.
  */
 import fs from 'node:fs';
@@ -19,8 +21,13 @@ export const ALLOWED = [
   'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/',
   'https://fonts.googleapis.com/css2?',
   'https://fonts.gstatic.com/',
+  // 3D 재료(12-04): 페디 재료 부품·모형과 그 부품이 쓰는 three.js. 버전을 박은 주소만(아래 PINNED)
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/',
 ];
-const allowed = (u) => ALLOWED.some((p) => u.startsWith(p));
+// 재료 꾸러미는 판이 오르므로 앞부분 대신 「숫자 버전을 박았는지」로 본다(@latest·버전 없음은 목록 밖)
+const PINNED = [/^https:\/\/cdn\.jsdelivr\.net\/npm\/phedy-materials@\d+\.\d+\.\d+\//];
+const allowed = (u) => ALLOWED.some((p) => u.startsWith(p)) || PINNED.some((re) => re.test(u));
+const usesMaterial = (html) => /https:\/\/cdn\.jsdelivr\.net\/npm\/phedy-materials@\d+\.\d+\.\d+\//.test(html);
 
 const NET = [[/\bfetch\s*\(/, 'fetch'], [/\bXMLHttpRequest\b/, 'XMLHttpRequest'], [/\bnew\s+WebSocket\b/, 'WebSocket'], [/\bEventSource\b/, 'EventSource'],
   [/\bsendBeacon\s*\(/, 'sendBeacon'], [/\bimport\s*\(/, '동적 import'], [/\bnavigator\.serviceWorker\b/, 'serviceWorker'], [/\bnew\s+Worker\s*\(/, 'Worker']];
@@ -43,8 +50,11 @@ export function staticSimFindings(html) {
   if (!/<!--[\s\S]*?재료\s*:/.test(html.slice(0, 20000))) add('blocker', 'SIM-MATERIAL', 'HTML 맨 위 주석에 「재료:」 줄이 없어요 — 쓴 그림과 출처(강의 자료 n쪽, 받은 그림·라이선스), 찾은 검색어, 못 찾았으면 그 까닭을 적어요.');
   // 재료 줄이 「바탕」·그림 파일을 말하는데 파일 안에 그림이 하나도 없으면, 쓰지 않은 재료를 쓴 것처럼 적은 것이다
   const matLine = (html.slice(0, 20000).match(/<!--[\s\S]*?재료\s*:([\s\S]*?)-->/) || [])[1] || '';
-  if (/바탕|\.(?:webp|png|jpe?g)\b|found\d/i.test(matLine) && !/<(?:img|image)\b[^>]*(?:src|href)\s*=\s*["']data:image/i.test(html) && !/["'`]data:image\//.test(html))
+  if (/바탕|\.(?:webp|png|jpe?g)\b|found\d/i.test(matLine) && !/<(?:img|image)\b[^>]*(?:src|href)\s*=\s*["']data:image/i.test(html) && !/["'`]data:image\//.test(html) && !usesMaterial(html))
     add('blocker', 'SIM-MATERIAL-UNUSED', '「재료:」 줄은 그림을 바탕으로 썼다는데 파일 안에 그림이 없어요 — 그 그림을 실제로 깔거나(imageBase), 구성을 따라 다시 그렸다면 「구성을 따라 코드로 다시 그림」과 요소를 적어요.');
+  // 3D 재료를 띄우기만 하고 움직이지 않으면 재료를 그대로 띄운 것이다(12-04): 같은 시간으로 뛰고·흐르게
+  if (usesMaterial(html) && /model-viewer\/v[4-9]/.test(html) && !/\.heartCycle\s*\(|\.pulse\s*\(|\.flow\s*\(/.test(html))
+    add('warning', 'SIM-3D-STATIC', '3D 모형을 띄우기만 하고 움직이지 않아요 — 도식과 같은 시간 t 로 pulse·highlight·flow 를 부르는 move3d(t) 를 짜서 3D 도 뛰고 흐르게 해요(reference/materials.md).');
   // 시작 파일 장치: SVG 글자를 쓰는데 fitLabels 가 없으면 폰에서 이름표가 겹치기 쉽다
   if (/createElementNS\([^)]*\)|<svg\b/i.test(html) && /['"]text['"]|<text\b/.test(html) && !/fitLabels/.test(html) && !/THREE|WebGL|getContext\(\s*['"]webgl/i.test(html))
     add('warning', 'SIM-STARTER', 'reference/starter.html 의 label()·fitLabels 없이 SVG 글자를 그렸어요 — 폰에서 이름표끼리 겹치기 쉬워요. 시작 파일에서 출발해요.');
@@ -105,12 +115,13 @@ export const LOOK_QUESTIONS = [
   '학생이 그림에서 찾아야 할 답을 제목·설명·수치 칸에 미리 적어 둔 곳이 있나요? 있으면 어디인가요?',
   '겹치거나 잘린 글·그림, 떠 있는 것, 빈 곳이 있나요? 넓은 화면과 폰 각각',
   '폰 화면에서 그림이 너무 작아지거나 조작부에 가려지나요?',
+  '재생 장면(motion-NN.png)을 순서대로 넘겨 보면 막히는 순간이 충분히 오래 보이나요? 갑자기 서거나 빨라지는 곳, 도식과 3D가 어긋나는 곳, 너무 빨라 못 보는 순간이 있나요? 재생이 없으면 「재생 없음」과 까닭',
 ];
 export function lookGate(shotsDir, html) {
   const hash = createHash('sha256').update(html).digest('hex').slice(0, 12);
   const p = path.join(shotsDir, 'look.md');
   const template = () => [`# 찍은 화면 보고 적기`, `파일: ${hash}`, '',
-    `이 폴더의 png 네 장을 이미지 보는 도구로 하나씩 열고(파일 이름만 보고 적지 않음) 아래에 답을 적어요. 「아니요」나 고칠 곳이 나오면 고치고 다시 찍어요.`, '',
+    `이 폴더의 png(처음·조작 뒤 네 장, 재생 장면 motion-NN)를 이미지 보는 도구로 하나씩 열고(파일 이름만 보고 적지 않음) 아래에 답을 적어요. 「아니요」나 고칠 곳이 나오면 고치고 다시 찍어요.`, '',
     ...LOOK_QUESTIONS.flatMap((q, i) => [`## ${i + 1}. ${q}`, '', '답:', ''])].join('\n');
   if (!fs.existsSync(p)) { fs.writeFileSync(p, template()); return { level: 'blocker', id: 'SIM-LOOK', message: `${p} 를 만들었어요. 찍은 화면을 열어 보고 질문 ${LOOK_QUESTIONS.length}개에 답을 적은 뒤 다시 돌려요.` }; }
   const body = fs.readFileSync(p, 'utf8');
@@ -207,6 +218,55 @@ async function renderFindings(file, shotsDir) {
   }
 }
 
+// 재생을 눌러 움직임을 본다: 시계(performance.now·requestAnimationFrame)를 직접 넘겨 느린 컴퓨터에서도 고르게 찍는다
+async function motionFindings(file, shotsDir, { seconds = 8, fps = 30, every = 0.5 } = {}) {
+  let chromium;
+  try { ({ chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')); } catch { return { skipped: true }; }
+  const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+  const findings = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.route('**/*', (route) => { const u = route.request().url(); return (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:') || allowed(u)) ? route.continue() : route.abort(); });
+    await page.addInitScript(() => {
+      const realNow = performance.now.bind(performance), realRaf = window.requestAnimationFrame.bind(window);
+      let manual = false, t = 0, q = [];
+      performance.now = () => (manual ? t : realNow());
+      window.requestAnimationFrame = (cb) => { if (manual) { q.push(cb); return q.length; } return realRaf(cb); };
+      window.__motionStart = () => { manual = true; t = realNow(); };
+      window.__motionTick = (ms) => { t += ms; const cbs = q; q = []; cbs.forEach((cb) => { try { cb(t); } catch (e) { console.error(e); } }); };
+    });
+    await page.goto(pathToFileURL(file).href, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForTimeout(6000);   // 3D 모형처럼 늦게 오는 것을 기다림
+    const found = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => /재생|play|▶|시작/i.test(x.textContent || x.getAttribute('aria-label') || ''));
+      if (!b) return false;
+      window.__motionStart(); window.__motionTick(16); b.click(); return true;
+    });
+    if (!found) return { findings, note: '재생 단추가 없어 움직임은 찍지 않음' };
+    const readT = () => page.evaluate(() => { const r = document.querySelector('input[type=range]'); return r ? (Number(r.value) - Number(r.min || 0)) / ((Number(r.max || 100) - Number(r.min || 0)) || 1) : null; });
+    const speeds = [];
+    let prev = await readT();
+    const n = Math.round(seconds * fps), shotEvery = Math.max(1, Math.round(every * fps));
+    for (let i = 1; i <= n; i++) {
+      await page.evaluate((ms) => window.__motionTick(ms), 1000 / fps);
+      const cur = await readT();
+      if (cur != null && prev != null) { let d = cur - prev; if (d < -0.5) d += 1; speeds.push(d); }
+      prev = cur;
+      if (shotsDir && i % shotEvery === 0) await page.screenshot({ path: `${shotsDir}/motion-${String(i / shotEvery).padStart(2, '0')}.png` });
+    }
+    // 한 장면 사이에 빠르기가 3배 넘게 바뀌면 툭 끊겨 보인다(서서히 바꾸면 장면마다 조금씩)
+    let jumps = 0;
+    for (let i = 1; i < speeds.length; i++) {
+      const a = speeds[i - 1], b = speeds[i];
+      if (a > 1e-4 && b > 1e-4 && Math.max(a, b) / Math.min(a, b) > 3) jumps++;
+    }
+    if (jumps) findings.push({ level: 'warning', id: 'SIM-SPEED-JUMP', message: `재생 중 빠르기가 한 장면 사이에 3배 넘게 바뀌는 곳이 ${jumps}번 있어요. 느린 구간은 앞뒤로 서서히 바꿔요(빠르기를 코사인으로 1 → 0.25 → 1).` });
+    const still = speeds.length > 10 && speeds.every((d) => Math.abs(d) < 1e-6);
+    if (still) findings.push({ level: 'warning', id: 'SIM-SPEED-JUMP', message: '재생을 눌렀는데 시간 막대가 움직이지 않아요.' });
+    return { findings, frames: Math.floor(n / shotEvery) };
+  } finally { await browser.close(); }
+}
+
 async function main() {
   const file = process.argv[2];
   if (!file) { console.error('Usage: node scripts/check_sim.mjs <sim.html> [--render] [--shots <폴더>]'); process.exit(2); }
@@ -217,6 +277,11 @@ async function main() {
     const r = await renderFindings(file, shotsDir);
     if (shotsDir && !r.skipped) console.log(`화면을 찍어 ${shotsDir} 에 두었어요(1280·390, 처음·조작 뒤). 열어 보고 학생 눈으로 고쳐요.`);
     if (r.skipped) console.log(r.skipped); else findings.push(...r.findings);
+    if (!r.skipped) {
+      const m = await motionFindings(file, shotsDir);
+      if (m.note) console.log(m.note); else if (m.frames && shotsDir) console.log(`재생해서 0.5초마다 ${m.frames}장을 ${shotsDir}/motion-NN.png 로 찍었어요. 순서대로 열어 움직임을 봐요.`);
+      if (m.findings) findings.push(...m.findings);
+    }
     if (shotsDir && !r.skipped) { const g = lookGate(shotsDir, html); if (g) findings.push(g); }
   }
   // 같은 문구 지적은 한 번만(글 검사와 두 화면에서 겹침)
