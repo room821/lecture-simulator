@@ -16,41 +16,36 @@ AI에게 「(주제) 시각 자료 만들어 줘」라고 하면 대학 수업�
 
 ## 설치
 
-교안 스킬과 함께 쓰는 게 좋아요. 교안 스킬 쪽 [설치 안내](https://github.com/room821/lecturemaker#설치)의 `phedy-lecture.zip`이나 Claude Code 마켓으로 두 스킬을 한 번에 넣을 수 있어요. 시각 자료 스킬만 넣으려면:
+교안 스킬과 함께 들어가요. [교안 스킬 설치](https://github.com/room821/lecturemaker#설치)를 따라 하면 두 스킬과 페디 재료 연결(MCP)이 한 번에 들어가요.
 
-### 대화창에서 쓰는 사람(교수)
+**Claude Code**
 
-| 쓰는 곳 | 설치 |
-|---|---|
-| Claude(claude.ai·데스크톱 앱) | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)에서 `lecture-sim.zip`을 받아 사용자 지정(Customize) → 스킬 → 올리기. 설정 → 기능에서 「코드 실행 및 파일 만들기」를 켜 두세요. 페디 연결은 아래 「페디 연결」대로 더해요 |
-| Gemini(웹·Mac 앱) | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 **`lecture-sim-gemini.zip`**(Gemini용으로 줄인 판)을 맞춤설정 → 스킬 → 만들기 → 업로드. 쓸 때는 입력창에 `@lecture-sim`을 붙이고 「HTML 한 파일로」까지 적어 요청해요. 안 적으면 그림 한 장을 그려 줄 때가 있어요(폰 앱에서는 아직 못 올려요) |
-| ChatGPT(스킬 메뉴가 있는 계정) | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 `lecture-sim.zip`을 스킬 → 추가 → 컴퓨터에서 업로드. 쓸 때는 위쪽을 **Work**로 바꾸고 입력창 `+`에서 lecture sim을 골라 요청해요. Chat에서는 스킬이 불리지 않아요 |
-| ChatGPT(스킬 메뉴가 없는 계정) | 스킬을 올릴 수 없어서 [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 `lecture-sim-chat.md`(지시문)와 `lecture-sim-starter.html`(시작틀)을 프로젝트에 함께 올려 써요 |
+```
+/plugin marketplace add room821/lecturemaker
+/plugin install lecture-deck@room821
+```
 
-### 코딩 도구에서 쓰는 사람
+시각 자료 스킬만 넣으려면 둘째 줄을 `/plugin install lecture-sim@room821`로 바꿔요.
 
-| 쓰는 곳 | 설치 |
-|---|---|
-| Claude Code | `/plugin marketplace add room821/lecture-simulator` 다음 `/plugin install lecture-sim@room821-sim`. 페디 연결(MCP)이 함께 켜져요 |
-| Codex | `codex plugin marketplace add room821/lecturemaker` 다음 `codex plugin add lecture-sim@room821` (교안 스킬 마켓에 함께 있어요) |
-| Gemini CLI | `gemini skills install https://github.com/room821/lecture-simulator` |
-| Cursor 등 그 밖의 도구 | `npx skills add room821/lecture-simulator -g` — 설치된 AI 도구(Cursor, Codex, Claude Code 등)를 찾아 한 번에 깔아 줘요(Node 필요) |
+**Claude 앱(claude.ai·데스크톱)**: 사용자 지정 → 플러그인 → 추가 → 마켓플레이스 추가에 `room821/lecturemaker`를 넣고 lecture-deck(시각 자료만이면 lecture-sim)을 설치해요.
 
-## 페디 연결(MCP)
+**Codex**
 
-3D 해부 모형 같은 페디 재료를 찾는 연결이에요. 로그인 없이 쓰는 읽기 전용 도구 둘(`search_materials`, `get_material`)이 있어요. 없어도 스킬은 돌아가지만, 있으면 3D 모형을 더 정확히 골라 써요.
+```
+codex plugin marketplace add room821/lecturemaker
+codex plugin add lecture-sim@room821
+codex mcp add phedy --url https://phedy.ai/api/mcp
+```
 
-주소: `https://phedy.ai/api/mcp` (Streamable HTTP)
+**그 밖의 도구(Cursor, Gemini CLI 등)**
 
-| 쓰는 곳 | 더하는 법 |
-|---|---|
-| Claude Code | 플러그인으로 설치하면 자동으로 켜져요. 따로 더하려면 `claude mcp add --transport http phedy https://phedy.ai/api/mcp` |
-| Claude(claude.ai·데스크톱 앱) | `phedy-lecture.zip` 플러그인으로 넣었으면 이미 들어 있어요. 아니면 설정 → 커넥터 → 커스텀 커넥터 추가에 위 주소를 넣어요 |
-| ChatGPT·Gemini 웹 | 연결 없이 써요. 인터넷이 되면 스킬이 공개 목록을 직접 읽어요 |
-| Codex | `codex mcp add phedy --url https://phedy.ai/api/mcp` |
-| Gemini CLI | `gemini mcp add --scope user --transport http phedy https://phedy.ai/api/mcp` |
+```
+npx skills add room821/lecture-simulator -g
+```
 
-연결을 못 쓰는 곳에서도 인터넷이 되면 스킬이 공개 목록([room821/phedy-materials](https://github.com/room821/phedy-materials))을 직접 읽어요.
+### 페디 재료 연결(MCP)
+
+3D 해부 모형 같은 페디 재료를 찾는 읽기 전용 연결이에요(`https://phedy.ai/api/mcp`, 로그인 없음). Claude Code·Claude 앱은 플러그인과 함께 켜지고, Codex는 위 셋째 줄로 더해요. 그 밖의 도구는 그 도구의 MCP 추가 기능에 주소를 넣어요(예: `gemini mcp add --scope user --transport http phedy https://phedy.ai/api/mcp`). 연결이 없어도 인터넷이 되면 스킬이 공개 목록([room821/phedy-materials](https://github.com/room821/phedy-materials))을 직접 읽어요.
 
 ## 쓰는 법
 
@@ -72,6 +67,19 @@ AI에게 「(주제) 시각 자료 만들어 줘」라고 하면 대학 수업�
 
 결과로 `.html` 한 파일이 나와요. 페디 반 → n주차 → 시각 자료 → 파일 올리기로 올리면 돼요. 브라우저에서 바로 열어 볼 수도 있어요.
 
+<details>
+<summary>ChatGPT·Gemini 웹에서 쓰려면</summary>
+
+두 곳은 저장소에서 바로 설치하는 길이 없어서 [릴리스](https://github.com/room821/lecture-simulator/releases/latest) 파일을 올려요.
+
+| 쓰는 곳 | 올리는 파일과 곳 | 부르는 법 |
+|---|---|---|
+| Gemini(웹·Mac 앱) | `lecture-sim-gemini.zip` → 맞춤설정 → 스킬 → 만들기 → 업로드 | 입력창에 `@lecture-sim`을 붙이고 「HTML 한 파일로」까지 적어 요청 |
+| ChatGPT(스킬 메뉴가 있는 계정) | `lecture-sim.zip` → 스킬 → 추가 → 컴퓨터에서 업로드 | 위쪽을 Work로 바꾸고 입력창 `+`에서 lecture sim 고르기 |
+| ChatGPT(스킬 메뉴가 없는 계정) | `lecture-sim-chat.md`와 `lecture-sim-starter.html`을 프로젝트 파일로 | 그 프로젝트에서 요청 |
+
+</details>
+
 ## 필요한 것
 
 - **코드 실행이 되는 환경**에서 가장 잘 돼요. Python 3이면 되고, 교수 PDF·PPT에서 그림을 꺼낼 때 PyMuPDF를 써요.
@@ -80,7 +88,7 @@ AI에게 「(주제) 시각 자료 만들어 줘」라고 하면 대학 수업�
 
 ## 교안 스킬과 함께
 
-교안(슬라이드)은 [교안 스킬(room821/lecturemaker)](https://github.com/room821/lecturemaker)이 만들어요. 두 스킬을 함께 설치하면 「n주차 교안이랑 시각 자료 같이 만들어 줘」처럼 요청할 수 있어요.
+교안(슬라이드)은 [교안 스킬(room821/lecturemaker)](https://github.com/room821/lecturemaker)이 만들어요. 위대로 설치했으면 함께 들어 있어서 「n주차 교안이랑 시각 자료 같이 만들어 줘」처럼 요청할 수 있어요.
 
 ---
 
