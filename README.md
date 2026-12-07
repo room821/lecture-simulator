@@ -16,13 +16,25 @@ AI에게 「(주제) 시각 자료 만들어 줘」라고 하면 대학 수업�
 
 ## 설치
 
+교안 스킬과 함께 쓰는 게 좋아요. 교안 스킬 쪽 [설치 안내](https://github.com/room821/lecturemaker#설치)의 `phedy-lecture.zip`이나 Claude Code 마켓으로 두 스킬을 한 번에 넣을 수 있어요. 시각 자료 스킬만 넣으려면:
+
+### 대화창에서 쓰는 사람(교수)
+
 | 쓰는 곳 | 설치 |
 |---|---|
-| Claude Code | `/plugin marketplace add room821/lecture-simulator` 다음 `/plugin install lecture-sim@room821-sim`. 교안 스킬과 함께 쓰려면 `/plugin marketplace add room821/lecturemaker` 다음 `/plugin install lecture-sim@room821`. 페디 연결(MCP)이 함께 켜져요 |
-| Claude(claude.ai·데스크톱 앱) | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)에서 `lecture-sim.zip`을 받아, 설정 → 기능에서 「코드 실행 및 파일 만들기」를 켜고 스킬로 올려요. 페디 연결은 아래 「페디 연결」대로 따로 더해요 |
+| Claude(claude.ai·데스크톱 앱) | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)에서 `lecture-sim.zip`을 받아 사용자 지정(Customize) → 스킬 → 올리기. 설정 → 기능에서 「코드 실행 및 파일 만들기」를 켜 두세요. 페디 연결은 아래 「페디 연결」대로 더해요 |
+| Gemini(웹·Mac 앱) | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 `lecture-sim.zip`을 Gemini 스킬 화면에서 올리기(폰 앱에서는 아직 못 올려요) |
+| ChatGPT Business·Enterprise·Edu | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 `lecture-sim.zip`을 스킬 → 추가 → 컴퓨터에서 올리기(관리자가 스킬을 켜 둬야 해요) |
+| ChatGPT 무료·Plus·Pro | 스킬을 올릴 수 없어서 [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 `lecture-sim-chat.md`(지시문)와 `lecture-sim-starter.html`(시작틀)을 프로젝트에 함께 올려 써요 |
+
+### 코딩 도구에서 쓰는 사람
+
+| 쓰는 곳 | 설치 |
+|---|---|
+| Claude Code | `/plugin marketplace add room821/lecture-simulator` 다음 `/plugin install lecture-sim@room821-sim`. 페디 연결(MCP)이 함께 켜져요 |
 | Codex | `git clone https://github.com/room821/lecture-simulator ~/.agents/skills/lecture-sim` 뒤 Codex를 다시 시작해요 |
 | Gemini CLI | `gemini skills install https://github.com/room821/lecture-simulator` |
-| ChatGPT·Gemini 웹 | [릴리스](https://github.com/room821/lecture-simulator/releases/latest)의 `lecture-sim-chat.md`(지시문)와 `lecture-sim-starter.html`(시작틀)을 프로젝트·Gem이나 대화에 함께 올려요 |
+| Cursor·Copilot 등 그 밖의 도구 | 여러 도구에 한 번에 까는 설치 도구 `npx skills add room821/lecture-simulator`(Vercel) 또는 `gh skill install room821/lecture-simulator`(GitHub CLI 2.90 이상) |
 
 ## 페디 연결(MCP)
 
@@ -33,7 +45,8 @@ AI에게 「(주제) 시각 자료 만들어 줘」라고 하면 대학 수업�
 | 쓰는 곳 | 더하는 법 |
 |---|---|
 | Claude Code | 플러그인으로 설치하면 자동으로 켜져요. 따로 더하려면 `claude mcp add --transport http phedy https://phedy.ai/api/mcp` |
-| Claude(claude.ai·데스크톱 앱) | 설정 → 커넥터 → 커스텀 커넥터 추가에 위 주소를 넣어요 |
+| Claude(claude.ai·데스크톱 앱) | `phedy-lecture.zip` 플러그인으로 넣었으면 이미 들어 있어요. 아니면 설정 → 커넥터 → 커스텀 커넥터 추가에 위 주소를 넣어요 |
+| ChatGPT·Gemini 웹 | 연결 없이 써요. 인터넷이 되면 스킬이 공개 목록을 직접 읽어요 |
 | Codex | `codex mcp add phedy --url https://phedy.ai/api/mcp` (또는 `~/.codex/config.toml`에 `[mcp_servers.phedy]`와 `url = "https://phedy.ai/api/mcp"` 두 줄) |
 | Gemini CLI | `~/.gemini/settings.json`의 `mcpServers`에 `"phedy": { "httpUrl": "https://phedy.ai/api/mcp" }`를 더해요 |
 
