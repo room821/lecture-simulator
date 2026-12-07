@@ -114,10 +114,15 @@ zip은 교안 스킬 저장소의 `scripts/build_plugin.sh`가 두 스킬을 함
 ./install.sh   # ~/.claude/skills/lecture-sim, ~/.agents/skills/lecture-sim 로 연결
 ```
 
-## 그림 출처
+## 라이선스
 
-- 심장 3D 모형: BodyParts3D, © DBCLS, CC BY 4.0
-- 심장 그림: Servier Medical Art, CC BY 4.0 (이름표를 더해 고침)
+- 코드·문서·예시: [MIT](LICENSE). 수업, 연구, 학교·회사 업무 어디에나 자유롭게 쓰고 고쳐서 다시 내도 돼요. 저작권 표시와 라이선스 문구만 남겨 주세요.
+- 아래 예시 속 그림은 MIT가 아니라 원래 라이선스를 따라요. 다시 쓸 때는 출처를 함께 적어 주세요.
+  - `examples/heart-3d.html`, `docs/heart-3d.jpg`의 심장 3D 모형: BodyParts3D, © The Database Center for Life Science, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (다듬음: 룸821)
+  - `examples/labeled-anatomy.html`, `docs/labeled-anatomy.jpg`의 심장 그림: [Servier Medical Art](https://smart.servier.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (이름표를 더해 고침)
+- 페디 3D 재료([room821/phedy-materials](https://github.com/room821/phedy-materials))는 이 저장소에 들어 있지 않고 주소로 불러 써요. 재료의 라이선스(코드 비상업, 모형 CC BY 4.0)는 그 저장소를 따라요.
+- 글꼴(Pretendard, OFL 1.1)도 주소로 불러와요.
+- 스킬로 만든 시각 자료는 만든 사람의 것이에요. 공개 그림을 가져다 쓴 경우에는 화면에 적힌 출처를 지워서는 안 돼요.
 
 ## 만든 곳
 
