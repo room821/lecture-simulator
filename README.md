@@ -1,3 +1,6 @@
+> **옮겼어요.** 시각 자료 스킬은 이제 [room821/lecturemaker 의 `lecture-sim/`](https://github.com/room821/lecturemaker/tree/main/lecture-sim)에 있어요. 이 저장소는 더 고치지 않아요.
+> 설치는 `/plugin marketplace add room821/lecturemaker` 뒤 `/plugin install lecture-sim@room821`. 이미 설치했다면 마켓을 업데이트하면 새 위치에서 받아요.
+
 # 시각 자료 스킬 (lecture-sim)
 
 AI에게 「(주제) 시각 자료 만들어 줘」라고 하면 대학 수업용 시각 자료를 **HTML 한 파일**로 만들어 주는 스킬이에요. 이름표 단 실물 그림, 나란히 놓은 비교, 넘겨 보는 몇 컷, 움직이는 과정, 값을 바꾸는 시뮬, 돌려 보는 3D까지 돼요. [페디(phedy.ai)](https://phedy.ai) 반에 그대로 올려 수업 화면에 띄우거나 학생이 폰으로 열어 볼 수 있어요. Claude, Codex, Gemini, ChatGPT 어디서나 쓸 수 있어요.
